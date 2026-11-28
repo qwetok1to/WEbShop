@@ -3,8 +3,10 @@ package com.example.demo.Servise;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.DTO.AuthDTOS;
@@ -20,10 +22,10 @@ public class RedisSerivce {
     private final JWT_UTILS jwt;
     private final usersRep rep;
 
-    public RedisSerivce(StringRedisTemplate redis, JWT_UTILS jwt,usersRep rep) {
+    public RedisSerivce(StringRedisTemplate redis, JWT_UTILS jwt, usersRep rep) {
         this.redis = redis;
         this.jwt = jwt;
-        this.rep=rep;
+        this.rep = rep;
     }
   
 
@@ -53,19 +55,17 @@ public class RedisSerivce {
 
   
     public String login(AuthDTOS dto) {
-        UsersEntity finded_user = rep.findByUsername(dto.name);
-		String token = jwt.generalToken(dto.name);
+        if (dto == null || dto.name == null || dto.name.isBlank()
+                || dto.password == null || dto.password.isBlank()) {
+            throw new BadCredentialsException("Invalid username or password");
+        }
 
-		if (finded_user == null) {
-			return "Forbiden";
-		} else {
-			if (dto.password.equals(finded_user.getPassword())) {
-				return token;
-			} else {
-				return "Forbiden";
-			}
+        UsersEntity user = rep.findByUsername(dto.name);
+        if (user == null || !Objects.equals(dto.password, user.getPassword())) {
+            throw new BadCredentialsException("Invalid username or password");
+        }
 
-		}
+        return jwt.generalToken(user.getUsername());
     }
 
     public String getUserName(String mail) {

@@ -36,10 +36,10 @@ docker compose down
 Для защищённых запросов через gateway передавайте JWT в заголовке
 `Authorization: Bearer <token>`; маршруты входа и регистрации остаются публичными.
 
-Регистрация доступна на `POST /auth-public/register`; ответ содержит ID,
-необходимый для входа через `POST /auth-public/login`. Ответ входа включает
-`accessToken`, который передаётся сервису shop заголовком
-`Authorization: Bearer <accessToken>`.
+Регистрация доступна на `POST /auth-public/register`. Для входа используйте
+`POST /auth-public/login`; успешный ответ содержит подписанный JWT в теле
+ответа. Передавайте его сервису shop заголовком
+`Authorization: Bearer <JWT>`.
 
 ## Проверка
 

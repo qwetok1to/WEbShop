@@ -1,9 +1,9 @@
 
 package com.example.demo.Controll;
 
-import org.aspectj.lang.annotation.RequiredTypes;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -50,17 +50,11 @@ public class MainControll {
 
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody AuthDTOS dto) {
-        String req = redisS.login(dto);
-        switch (req) {
-            case "Forbidden":
-                   return ResponseEntity.status(HttpStatus.FORBIDDEN).body(req);
-
-            default:
-                return ResponseEntity.status(HttpStatus.OK).body(req);
-            
+        try {
+            return ResponseEntity.ok(redisS.login(dto));
+        } catch (BadCredentialsException exception) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid username or password");
         }
-   
-   
     }
 
 }
