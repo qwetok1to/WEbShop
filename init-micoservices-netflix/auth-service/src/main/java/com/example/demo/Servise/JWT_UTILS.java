@@ -23,7 +23,7 @@ public class JWT_UTILS {
     private final SecretKey key;
     private final long jwtExpirationInMs = 10_600_000;
 
-    public JWT_UTILS(@Value("${JWT_SECRET:change-me-to-a-32-byte-development-secret}") String secret) {
+    public JWT_UTILS(@Value("${security.jwt.secret}") String secret) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 

@@ -1,4 +1,4 @@
-package com.example.admin.controller;
+package com.example.admin.Controller;
 
 
 import org.springframework.web.bind.annotation.PostMapping;
