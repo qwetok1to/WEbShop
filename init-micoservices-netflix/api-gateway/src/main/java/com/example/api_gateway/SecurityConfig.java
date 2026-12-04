@@ -1,4 +1,3 @@
-
 package com.example.api_gateway;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -14,30 +13,23 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     @Bean
-    JWT_UTILS jwtUtils(@Value("${JWT_SECRET:change-me-to-a-32-byte-development-secret}") String secret) {
+    JWT_UTILS jwtUtils(@Value("${security.jwt.secret}") String secret) {
         return new JWT_UTILS(secret);
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            JWT_UTILS jwt) throws Exception {
-
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JWT_UTILS jwt) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .exceptionHandling(errors ->
-                        errors.authenticationEntryPoint(
-                                (request, response, exception) ->
-                                        response.sendError(401)))
-                .authorizeHttpRequests(admin -> admin
-                        .requestMatchers(
-                                "/admin/login",
-                                "//admin-dashboard/auth",
-                                "/auth-public/login",
-                                "/auth-public/register").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/image/**").permitAll()
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(errors -> errors.authenticationEntryPoint(
+                        (request, response, exception) -> response.sendError(401)))
+                .authorizeHttpRequests(auth -> auth
+                        // Публичные эндпоинты регистрации и входа
+                        .requestMatchers("/auth-public/login", "/auth-public/register").permitAll()
+                        // Публичные GET-запросы к изображениям
+                        .requestMatchers(HttpMethod.GET, "/image", "/image/**").permitAll()
+                        // Всё остальное требует валидный JWT
                         .anyRequest().authenticated())
                 .addFilterBefore(
                         new JWTfilter(jwt),

@@ -16,15 +16,16 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
-
-@Component 
+@Component
 public class JWT_UTILS {
 
     private final SecretKey key;
-    private final long jwtExpirationInMs = 10_600_000;
+    private final long jwtExpirationInMs;
 
-    public JWT_UTILS(@Value("${security.jwt.secret}") String secret) {
+    public JWT_UTILS(@Value("${security.jwt.secret}") String secret,
+                     @Value("${security.jwt.expiration-seconds:3600}") long expirationSeconds) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.jwtExpirationInMs = expirationSeconds * 1000;
     }
 
     public String generalToken(String username) {

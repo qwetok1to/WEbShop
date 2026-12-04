@@ -17,7 +17,7 @@ import com.example.demo.rep.usersRep;
 
 class RedisSerivceTest {
 
-    private static final String JWT_SECRET = "change-me-to-a-32-byte-development-secret";
+    private static final String JWT_SECRET = "smkdklskldklsdpksdkospodakaikajnfkonikcvjkomnkoskomafjkosmjkdklsdsidjosipaiodsjauouiofsafuishafifuanfjasfjkafjkabhubfhasmkdklskldklsdpksdkospodakaikajnfkonikcvjkomnkoskomafjkosmjkdklsdsidjosipaiodsjauouiofsafuishafifuanfjasfjkafjkabhubfha";
 
     private usersRep repository;
     private JWT_UTILS jwt;
@@ -26,7 +26,7 @@ class RedisSerivceTest {
     @BeforeEach
     void setUp() {
         repository = mock(usersRep.class);
-        jwt = new JWT_UTILS(JWT_SECRET);
+        jwt = new JWT_UTILS(JWT_SECRET, 3600);
         service = new RedisSerivce(mock(StringRedisTemplate.class), jwt, repository);
     }
 

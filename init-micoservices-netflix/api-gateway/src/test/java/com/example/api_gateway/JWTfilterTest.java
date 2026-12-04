@@ -21,7 +21,7 @@ import io.jsonwebtoken.security.Keys;
 
 class JWTfilterTest {
 
-    private static final String SECRET = "change-me-to-a-32-byte-development-secret";
+    private static final String SECRET = "smkdklskldklsdpksdkospodakaikajnfkonikcvjkomnkoskomafjkosmjkdklsdsidjosipaiodsjauouiofsafuishafifuanfjasfjkafjkabhubfhasmkdklskldklsdpksdkospodakaikajnfkonikcvjkomnkoskomafjkosmjkdklsdsidjosipaiodsjauouiofsafuishafifuanfjasfjkafjkabhubfha";
     private final JWTfilter filter = new JWTfilter(new JWT_UTILS(SECRET));
 
     @AfterEach

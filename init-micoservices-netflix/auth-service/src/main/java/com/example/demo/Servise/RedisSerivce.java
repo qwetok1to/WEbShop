@@ -17,6 +17,7 @@ import com.example.demo.rep.usersRep;
 public class RedisSerivce {
 
     private static final Duration USER_TTL = Duration.ofDays(2);
+    private static final String DEFAULT_ROLE = "USER";
 
     private final StringRedisTemplate redis;
     private final JWT_UTILS jwt;
@@ -27,33 +28,33 @@ public class RedisSerivce {
         this.jwt = jwt;
         this.rep = rep;
     }
-  
 
     public String register(AuthDTOS user) {
-        try{
-        if (user == null|| user.name == null || user.name.isBlank()|| user.password == null || user.password.isBlank() || user.mail == null || user.mail.isBlank()) {
-            throw new IllegalArgumentException("BAD_REQUEST");
+        if (user == null
+                || user.name == null || user.name.isBlank()
+                || user.password == null || user.password.isBlank()
+                || user.mail == null || user.mail.isBlank()) {
+            return "BAD_REQUEST";
         }
 
+        String name = user.name.trim();
         String mail = user.mail.trim().toLowerCase(Locale.ROOT);
         String key = userKey(mail);
 
         if (Boolean.TRUE.equals(redis.hasKey(key))) {
-            throw new IllegalStateException("GONE");
+            return "GONE";
         }
-        redis.opsForHash().putAll(key, Map.of("name", user.name.trim(),"mail", mail,"password", user.password));
+
+        saveUser(user, name, mail);
+        redis.opsForHash().putAll(key, Map.of(
+                "name", name,
+                "mail", mail,
+                "password", user.password));
         redis.expire(key, USER_TTL);
-            
-        save_user(user);
-        return "Create"+jwt.generalToken(user.name);
 
-        }catch(Exception e){
-            return "error"+e;
-        }
-
+        return "Create" + jwt.generalToken(name);
     }
 
-  
     public String login(AuthDTOS dto) {
         if (dto == null || dto.name == null || dto.name.isBlank()
                 || dto.password == null || dto.password.isBlank()) {
@@ -82,25 +83,23 @@ public class RedisSerivce {
         return name.toString();
     }
 
-
     public String getTtl(String mail) {
         Long ttl = redis.getExpire(userKey(mail));
 
         return String.valueOf(ttl == null ? -1L : ttl);
     }
 
+    private void saveUser(AuthDTOS user, String name, String mail) {
+        UsersEntity entity = new UsersEntity();
+        entity.setUsername(name);
+        entity.setPassword(user.password);
+        entity.setEmail(mail);
+        entity.setRole(user.role == null || user.role.isBlank() ? DEFAULT_ROLE : user.role);
+
+        rep.save(entity);
+    }
+
     private String userKey(String mail) {
         return "user:" + mail.trim().toLowerCase(Locale.ROOT);
     }
-     public void save_user(AuthDTOS user){
-        UsersEntity saveObj=new UsersEntity();
-        saveObj.setUsername(user.name);
-        saveObj.setPassword(user.password);
-        saveObj.setEmail(user.mail);
-        saveObj.setRole(user.role);
-        
-        rep.save(saveObj);
-    } 
-
-
 }

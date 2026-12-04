@@ -1,4 +1,3 @@
-
 package com.example.demo.Controll;
 
 import org.springframework.http.HttpStatus;
@@ -9,45 +8,36 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
 import com.example.demo.DTO.AuthDTOS;
-import com.example.demo.Servise.JWT_UTILS;
 import com.example.demo.Servise.RedisSerivce;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
- @Tag (name="auth",description="привет")
+
+@Tag(name = "auth", description = "Регистрация и вход пользователя")
 @RestController
 @RequestMapping("/auth-public")
 public class MainControll {
 
-    private final JWT_UTILS jwt;
     private final RedisSerivce redisS;
 
-    public MainControll(JWT_UTILS jwt, RedisSerivce redisS) {
+    public MainControll(RedisSerivce redisS) {
         this.redisS = redisS;
-        this.jwt = jwt;
     }
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "регистер пост мапинг") 
-    @Operation (description ="register")
+
+    @Operation(description = "Регистрация нового пользователя")
     @PostMapping("/register")
-    public ResponseEntity<String> register(@RequestBody AuthDTOS dto,   @Parameter(name = "name",description = "String-lololo") String name) {
-      
-        String req = redisS.register(dto);
+    public ResponseEntity<String> register(@RequestBody AuthDTOS dto) {
+        String result = redisS.register(dto);
 
-        switch (req) {
-            case "BAD_REQUEST":
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(req);
-
-            case "GONE":
-                return ResponseEntity.status(HttpStatus.GONE).body(req);
-
-            default:
-                return ResponseEntity.status(HttpStatus.CREATED).body(req);
-        }
+        return switch (result) {
+            case "BAD_REQUEST" -> ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
+            case "GONE" -> ResponseEntity.status(HttpStatus.GONE).body(result);
+            default -> ResponseEntity.status(HttpStatus.CREATED).body(result);
+        };
     }
 
+    @Operation(description = "Вход пользователя")
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody AuthDTOS dto) {
         try {
@@ -56,5 +46,4 @@ public class MainControll {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid username or password");
         }
     }
-
 }

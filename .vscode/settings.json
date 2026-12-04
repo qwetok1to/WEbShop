@@ -1,6 +1,0 @@
-{
-    "java.configuration.updateBuildConfiguration": "interactive",
-    "java.compile.nullAnalysis.mode": "automatic",
-    "jdk.maven.userSettings": "",
-    "jdk.jdkhome": "C:\\Program Files\\Eclipse Adoptium\\jdk-21"
-}
